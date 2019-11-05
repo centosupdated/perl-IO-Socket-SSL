@@ -1,15 +1,15 @@
 Name:		perl-IO-Socket-SSL
-Version:	2.060
-Release:	2%{?dist}
+Version:	2.066
+Release:	3%{?dist}
 Summary:	Perl library for transparent SSL
-License:	GPL+ or Artistic
+License:	(GPL+ or Artistic) and MPLv2.0
 URL:		https://metacpan.org/release/IO-Socket-SSL
 Source0:	https://cpan.metacpan.org/modules/by-module/IO/IO-Socket-SSL-%{version}.tar.gz
-Patch0:		IO-Socket-SSL-2.060-use-system-default-cipher-list.patch
-Patch1:		IO-Socket-SSL-2.060-use-system-default-SSL-version.patch
-# Prevent tests from dying on SIGPIPE, bug #1610017, CPAN RT#126899,
-# in upstream after 2.060
-Patch2:		IO-Socket-SSL-2.060-make-all-tests-which-use-fork-also-ignore-signal-PIP.patch
+Patch0:		IO-Socket-SSL-2.066-use-system-default-cipher-list.patch
+Patch1:		IO-Socket-SSL-2.066-use-system-default-SSL-version.patch
+# A test for Enable-Post-Handshake-Authentication-TLSv1.3-feature.patch,
+# bug #1633636, requires openssl tool
+Patch2:		IO-Socket-SSL-2.066-Test-client-performs-Post-Handshake-Authentication.patch
 BuildArch:	noarch
 # Module Build
 BuildRequires:	coreutils
@@ -41,6 +41,8 @@ BuildRequires:	perl(File::Temp)
 BuildRequires:	perl(FindBin)
 BuildRequires:	perl(IO::Select)
 BuildRequires:	perl(IO::Socket::INET)
+# IPC::Run for Test-client-performs-Post-Handshake-Authentication.patch
+BuildRequires:	perl(IPC::Run)
 BuildRequires:	perl(Test::More) >= 0.88
 BuildRequires:	perl(utf8)
 BuildRequires:	procps
@@ -89,7 +91,7 @@ mod_perl.
 # Use system-default SSL version too
 %patch1
 
-# Prevent tests from dying on SIGPIPE (CPAN RT#126899)
+# Add a test for PHA
 %patch2 -p1
 
 %build
@@ -105,26 +107,44 @@ find %{buildroot} -type f -name .packlist -delete
 make test
 
 %files
+# GPL+ or Artistic
 %doc BUGS Changes README docs/ certs/ example/
 %dir %{perl_vendorlib}/IO/
 %dir %{perl_vendorlib}/IO/Socket/
+%dir %{perl_vendorlib}/IO/Socket/SSL/
 %doc %{perl_vendorlib}/IO/Socket/SSL.pod
 %{perl_vendorlib}/IO/Socket/SSL.pm
-%{perl_vendorlib}/IO/Socket/SSL/
+%{perl_vendorlib}/IO/Socket/SSL/Intercept.pm
+%{perl_vendorlib}/IO/Socket/SSL/Utils.pm
 %{_mandir}/man3/IO::Socket::SSL.3*
 %{_mandir}/man3/IO::Socket::SSL::Intercept.3*
-%{_mandir}/man3/IO::Socket::SSL::PublicSuffix.3*
 %{_mandir}/man3/IO::Socket::SSL::Utils.3*
+# MPLv2.0
+%{perl_vendorlib}/IO/Socket/SSL/PublicSuffix.pm
+%{_mandir}/man3/IO::Socket::SSL::PublicSuffix.3*
 
 %changelog
+* Wed Jun 26 2019 Paul Howarth <paul@city-fan.org> - 2.066-3
+- PublicSuffix.pm is licensed MPLv2.0 (#1724434)
+
+* Mon Jun 17 2019 Petr Pisar <ppisar@redhat.com> - 2.066-2
+- Skip a PHA test if Net::SSLeay does not expose the PHA (bug #1633636)
+
+* Thu Jun 13 2019 Petr Pisar <ppisar@redhat.com> - 2.066-1
+- Update to 2.066 (bug #1632600)
+
+* Thu Feb 07 2019 Petr Pisar <ppisar@redhat.com> - 2.060-3
+- Client sends a post-handshake-authentication extension if a client key and
+  a certificate are available (bug #1633636)
+
 * Mon Sep 24 2018 Petr Pisar <ppisar@redhat.com> - 2.060-2
 - Prevent tests from dying on SIGPIPE (bug #1610017)
 
 * Mon Sep 17 2018 Paul Howarth <paul@city-fan.org> - 2.060-1
 - Update to 2.060 (bug #1610017)
-  - Support for TLS 1.3 with OpenSSL 1.1.1 (needs support in Net::SSLeay too);
-    see also CPAN RT#126899
-  - TLS 1.3 support is not complete yet for session resume
+  - Support for TLS 1.3 with OpenSSL 1.1.1 (needs Net::SSLeay ≥ 1.86); see
+    also CPAN RT#126899
+  - TLS 1.3 support is not complete yet for session reuse
 
 * Tue Aug 21 2018 Petr Pisar <ppisar@redhat.com> - 2.059-2
 - Adapt to OpenSSL 1.1.1, it requires patched Net-SSLeay (bug #1610017)
