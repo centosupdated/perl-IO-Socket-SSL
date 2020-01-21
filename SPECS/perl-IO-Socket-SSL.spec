@@ -1,10 +1,11 @@
 Name:		perl-IO-Socket-SSL
 Version:	2.066
-Release:	2%{?dist}
+Release:	4%{?dist}
 Summary:	Perl library for transparent SSL
-License:	GPL+ or Artistic
+License:	(GPL+ or Artistic) and MPLv2.0
 URL:		https://metacpan.org/release/IO-Socket-SSL
 Source0:	https://cpan.metacpan.org/modules/by-module/IO/IO-Socket-SSL-%{version}.tar.gz
+# Default to a system-wide crypto-policy, bug #1775167
 Patch0:		IO-Socket-SSL-2.066-use-system-default-cipher-list.patch
 Patch1:		IO-Socket-SSL-2.066-use-system-default-SSL-version.patch
 # A test for Enable-Post-Handshake-Authentication-TLSv1.3-feature.patch,
@@ -36,8 +37,6 @@ BuildRequires:	perl(strict)
 BuildRequires:	perl(vars)
 BuildRequires:	perl(warnings)
 # Test Suite
-# openssl for Test-client-performs-Post-Handshake-Authentication.patch
-BuildRequires:	openssl
 BuildRequires:	perl(Data::Dumper)
 BuildRequires:	perl(File::Temp)
 BuildRequires:	perl(FindBin)
@@ -109,18 +108,29 @@ find %{buildroot} -type f -name .packlist -delete
 make test
 
 %files
+# GPL+ or Artistic
 %doc BUGS Changes README docs/ certs/ example/
 %dir %{perl_vendorlib}/IO/
 %dir %{perl_vendorlib}/IO/Socket/
+%dir %{perl_vendorlib}/IO/Socket/SSL/
 %doc %{perl_vendorlib}/IO/Socket/SSL.pod
 %{perl_vendorlib}/IO/Socket/SSL.pm
-%{perl_vendorlib}/IO/Socket/SSL/
+%{perl_vendorlib}/IO/Socket/SSL/Intercept.pm
+%{perl_vendorlib}/IO/Socket/SSL/Utils.pm
 %{_mandir}/man3/IO::Socket::SSL.3*
 %{_mandir}/man3/IO::Socket::SSL::Intercept.3*
-%{_mandir}/man3/IO::Socket::SSL::PublicSuffix.3*
 %{_mandir}/man3/IO::Socket::SSL::Utils.3*
+# MPLv2.0
+%{perl_vendorlib}/IO/Socket/SSL/PublicSuffix.pm
+%{_mandir}/man3/IO::Socket::SSL::PublicSuffix.3*
 
 %changelog
+* Mon Nov 25 2019 Petr Pisar <ppisar@redhat.com> - 2.066-4
+- Default to PROFILE=SYSTEM cipher list (bug #1775167)
+
+* Wed Jun 26 2019 Paul Howarth <paul@city-fan.org> - 2.066-3
+- PublicSuffix.pm is licensed MPLv2.0 (#1724434)
+
 * Mon Jun 17 2019 Petr Pisar <ppisar@redhat.com> - 2.066-2
 - Skip a PHA test if Net::SSLeay does not expose the PHA (bug #1633636)
 
