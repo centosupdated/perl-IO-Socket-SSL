@@ -1,10 +1,11 @@
 Name:		perl-IO-Socket-SSL
 Version:	2.066
-Release:	3%{?dist}
+Release:	4%{?dist}
 Summary:	Perl library for transparent SSL
 License:	(GPL+ or Artistic) and MPLv2.0
 URL:		https://metacpan.org/release/IO-Socket-SSL
 Source0:	https://cpan.metacpan.org/modules/by-module/IO/IO-Socket-SSL-%{version}.tar.gz
+# Default to a system-wide crypto-policy, bug #1775167
 Patch0:		IO-Socket-SSL-2.066-use-system-default-cipher-list.patch
 Patch1:		IO-Socket-SSL-2.066-use-system-default-SSL-version.patch
 # A test for Enable-Post-Handshake-Authentication-TLSv1.3-feature.patch,
@@ -124,6 +125,9 @@ make test
 %{_mandir}/man3/IO::Socket::SSL::PublicSuffix.3*
 
 %changelog
+* Mon Nov 25 2019 Petr Pisar <ppisar@redhat.com> - 2.066-4
+- Default to PROFILE=SYSTEM cipher list (bug #1775167)
+
 * Wed Jun 26 2019 Paul Howarth <paul@city-fan.org> - 2.066-3
 - PublicSuffix.pm is licensed MPLv2.0 (#1724434)
 
